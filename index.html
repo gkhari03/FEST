@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youth Fest 2027</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f6fb; color: #222; }
+    header { background: linear-gradient(135deg, #5b3cc4, #e14eca); color: #fff; text-align: center; padding: 40px 20px; }
+    header h1 { margin: 0 0 8px; font-size: 2.2rem; }
+    header p { margin: 0; opacity: 0.9; }
+    nav { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; background: #fff; padding: 12px;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 10; }
+    nav button { background: #eee; border: none; padding: 10px 16px; border-radius: 20px; cursor: pointer; font-size: 0.95rem; }
+    nav button.active { background: #5b3cc4; color: #fff; }
+    main { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+    section { display: none; }
+    section.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 12px; }
+    .card h3 { margin-top: 0; color: #5b3cc4; }
+    .tag { display: inline-block; background: #f0e9ff; color: #5b3cc4; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 8px; }
+    form { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    label { display: block; margin: 12px 0 4px; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+    .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .checks label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; }
+    .checks input { width: auto; }
+    .btn { background: #5b3cc4; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-size: 1rem;
+           cursor: pointer; margin-top: 16px; text-decoration: none; display: inline-block; }
+    .btn:hover { background: #4a2fa8; }
+    .btn:disabled { background: #999; cursor: wait; }
+    .btn.green { background: #25d366; }
+    .msg { background: #fff; border-left: 4px solid #5b3cc4; padding: 12px; border-radius: 8px; margin: 10px 0; }
+    .msg small { color: #666; display: block; margin-bottom: 4px; }
+    .notice { color: #0a7d32; font-weight: bold; }
+    .error { color: #c62828; font-weight: bold; }
+    .hidden { display: none; }
+    .loading { color: #666; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Youth Fest 2027</h1>
+  <p>Events, registration, and announcements for every student</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="home">Home</button>
+  <button data-tab="events">Events</button>
+  <button data-tab="register">Register</button>
+  <button data-tab="discuss">Discussion</button>
+  <button data-tab="committee">Committee</button>
+</nav>
+
+<main>
+
+  <!-- HOME -->
+  <section id="home" class="active">
+    <div class="card">
+      <h2>Welcome to Youth Fest</h2>
+      <p>Pick your events, join the WhatsApp group for each one, and follow the discussion here.
+         Announcements from the principal and coordinators appear below.</p>
+    </div>
+    <h3>Latest announcements</h3>
+    <div id="homeAnnouncements"><p class="loading">Loading...</p></div>
+  </section>
+
+  <!-- EVENTS -->
+  <section id="events">
+    <h2>Events</h2>
+    <div class="grid" id="eventGrid"><p class="loading">Loading events...</p></div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register">
+    <h2>Student Registration</h2>
+    <form id="regForm">
+      <label>Full name</label>
+      <input type="text" id="name" required>
+
+      <label>College name</label>
+      <input type="text" id="college" required>
+
+      <label>Phone number</label>
+      <input type="tel" id="phone" required>
+
+      <label>Email</label>
+      <input type="email" id="email">
+
+      <label>Select events</label>
+      <div class="checks" id="eventChecks"></div>
+
+      <label>Team members (for group events, separate names with commas)</label>
+      <textarea id="team" rows="2"></textarea>
+
+      <button class="btn" id="regBtn" type="submit">Register</button>
+      <p id="regMsg"></p>
+    </form>
+  </section>
+
+  <!-- DISCUSSION -->
+  <section id="discuss">
+    <h2>Event Discussion</h2>
+    <label>Choose an event</label>
+    <select id="discussEvent"></select>
+    <div class="card" style="margin-top:12px;">
+      <h3 id="discussTitle"></h3>
+      <div id="discussLink"></div>
+      <div id="discussPosts"></div>
+      <textarea id="newPost" rows="3" placeholder="Write a message to the event group..."></textarea>
+      <button class="btn" id="postBtn">Post</button>
+      <p id="postMsg"></p>
+    </div>
+  </section>
+
+  <!-- COMMITTEE -->
+  <section id="committee">
+    <h2>Committee Dashboard</h2>
+    <div id="loginBox" class="card">
+      <label>Committee password</label>
+      <input type="password" id="adminPass">
+      <button class="btn" id="loginBtn">Login</button>
+      <p class="error" id="loginErr"></p>
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <form id="announceForm">
+        <label>Send to</label>
+        <select id="target">
+          <option value="ALL">All students (Home announcements)</option>
+          <option value="EVENT">One event discussion</option>
+        </select>
+
+        <div id="eventPick" class="hidden">
+          <label>Event</label>
+          <select id="announceEvent"></select>
+        </div>
+
+        <label>Sender name and designation</label>
+        <input type="text" id="sender" placeholder="e.g. Principal, Event Coordinator">
+
+        <label>Message</label>
+        <textarea id="announceText" rows="4" required></textarea>
+
+        <button class="btn" id="annBtn" type="submit">Post announcement</button>
+        <p id="annMsg"></p>
+      </form>
+
+      <h3>Registrations</h3>
+      <button class="btn" id="refreshRegs">Refresh registrations</button>
+      <div id="regList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ---------- SETTINGS ----------
+  // Paste your Apps Script Web app URL (ends with /exec) here:
+  const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+  // Data loaded from the Google Sheet
+  let EVENTS = [];   // from sheet "Events"
+  let POSTS = [];    // from sheet "Posts"
+  let committeePassword = ""; // kept in memory only, never saved in the browser
+
+  // ---------- API HELPERS ----------
+  async function apiGet(params) {
+    const url = SCRIPT_URL + "?" + new URLSearchParams(params).toString();
+    const res = await fetch(url);
+    return res.json();
+  }
+
+  // text/plain avoids a browser preflight check that Apps Script cannot answer
+  async function apiPost(body) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    });
+    return res.json();
+  }
+
+  // ---------- NAVIGATION ----------
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.addEventListener("click", () => showTab(btn.dataset.tab));
+  });
+
+  function showTab(tab) {
+    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === tab));
+    if (tab === "discuss") renderDiscussion();
+    if (tab === "home") renderHome();
+  }
+
+  // ---------- LOAD DATA ----------
+  async function loadData() {
+    try {
+      const data = await apiGet({ action: "getData" });
+      if (data.error) throw new Error(data.error);
+
+      EVENTS = data.events.map(e => ({
+        id: e["Event ID"],
+        name: e["Event Name"],
+        type: e["Type"],
+        desc: e["Description"],
+        link: e["WhatsApp Group Link"]
+      }));
+      POSTS = data.posts.map(p => ({
+        id: p["Post ID"],
+        time: formatTime(p["Timestamp"]),
+        eventId: p["Event ID (or ALL)"],
+        sender: p["Sender"],
+        text: p["Message"]
+      }));
+
+      renderEvents();
+      renderHome();
+      renderDiscussion();
+    } catch (err) {
+      document.getElementById("eventGrid").innerHTML =
+        '<p class="error">Could not load data. Check SCRIPT_URL and the Apps Script deployment.</p>';
+    }
+  }
+
+  // ---------- EVENTS ----------
+  function renderEvents() {
+    document.getElementById("eventGrid").innerHTML = EVENTS.length ? EVENTS.map(e => `
+      <div class="card">
+        <span class="tag">${escapeHTML(e.type)}</span>
+        <h3>${escapeHTML(e.name)}</h3>
+        <p>${escapeHTML(e.desc)}</p>
+        <button class="btn" onclick="goDiscuss('${e.id}')">Open discussion</button>
+        ${e.link ? `<a class="btn green" href="${escapeHTML(e.link)}" target="_blank" rel="noopener">Join WhatsApp group</a>` : ""}
+      </div>`).join("") : "<p>No events yet.</p>";
+
+    document.getElementById("eventChecks").innerHTML = EVENTS.map(e => `
+      <label><input type="checkbox" name="events" value="${e.id}"> ${escapeHTML(e.name)}</label>`).join("");
+
+    const opts = EVENTS.map(e => `<option value="${e.id}">${escapeHTML(e.name)}</option>`).join("");
+    document.getElementById("discussEvent").innerHTML = opts;
+    document.getElementById("announceEvent").innerHTML = opts;
+  }
+
+  function goDiscuss(id) {
+    showTab("discuss");
+    document.getElementById("discussEvent").value = id;
+    renderDiscussion();
+  }
+
+  // ---------- REGISTRATION ----------
+  document.getElementById("regForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = document.getElementById("regMsg");
+    const chosen = [...document.querySelectorAll("input[name=events]:checked")].map(c => c.value);
+    if (chosen.length === 0) {
+      msg.innerHTML = '<span class="error">Please select at least one event.</span>';
+      return;
+    }
+
+    const btn = document.getElementById("regBtn");
+    btn.disabled = true;
+    msg.innerHTML = '<span class="loading">Saving...</span>';
+    try {
+      const result = await apiPost({
+        action: "register",
+        name: document.getElementById("name").value.trim(),
+        college: document.getElementById("college").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        events: chosen.join(", "),
+        team: document.getElementById("team").value.trim()
+      });
+      if (result.error) throw new Error(result.error);
+      msg.innerHTML = '<span class="notice">Registration successful! Join the WhatsApp group for your events from the Events page.</span>';
+      e.target.reset();
+    } catch (err) {
+      msg.innerHTML = `<span class="error">Could not save: ${escapeHTML(err.message)}</span>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---------- DISCUSSION ----------
+  document.getElementById("discussEvent").addEventListener("change", renderDiscussion);
+
+  function renderDiscussion() {
+    const id = document.getElementById("discussEvent").value;
+    const ev = EVENTS.find(e => e.id === id);
+    document.getElementById("discussTitle").textContent = ev ? ev.name + " discussion" : "";
+    document.getElementById("discussLink").innerHTML =
+      ev && ev.link ? `<a class="btn green" href="${escapeHTML(ev.link)}" target="_blank" rel="noopener">Join WhatsApp group</a>` : "";
+    const list = POSTS.filter(p => p.eventId === id || p.eventId === "ALL");
+    document.getElementById("discussPosts").innerHTML = list.length
+      ? list.map(postHTML).join("")
+      : "<p>No messages yet.</p>";
+  }
+
+  document.getElementById("postBtn").addEventListener("click", async () => {
+    const text = document.getElementById("newPost").value.trim();
+    if (!text) return;
+    const msg = document.getElementById("postMsg");
+    const btn = document.getElementById("postBtn");
+    btn.disabled = true;
+    try {
+      const result = await apiPost({
+        action: "post",
+        eventId: document.getElementById("discussEvent").value,
+        text: text
+      });
+      if (result.error) throw new Error(result.error);
+      document.getElementById("newPost").value = "";
+      msg.innerHTML = "";
+      await loadData();
+    } catch (err) {
+      msg.innerHTML = `<span class="error">Could not post: ${escapeHTML(err.message)}</span>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---------- COMMITTEE ----------
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const pass = document.getElementById("adminPass").value;
+    const err = document.getElementById("loginErr");
+    err.textContent = "Checking...";
+    try {
+      const data = await apiGet({ action: "getRegistrations", password: pass });
+      if (data.error) { err.textContent = "Wrong password."; return; }
+      committeePassword = pass;
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("adminBox").classList.remove("hidden");
+      renderRegs(data.registrations);
+    } catch (e) {
+      err.textContent = "Could not connect. Check SCRIPT_URL.";
+    }
+  });
+
+  document.getElementById("refreshRegs").addEventListener("click", async () => {
+    const data = await apiGet({ action: "getRegistrations", password: committeePassword });
+    if (!data.error) renderRegs(data.registrations);
+  });
+
+  document.getElementById("target").addEventListener("change", e => {
+    document.getElementById("eventPick").classList.toggle("hidden", e.target.value !== "EVENT");
+  });
+
+  document.getElementById("announceForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = document.getElementById("annMsg");
+    const btn = document.getElementById("annBtn");
+    const target = document.getElementById("target").value;
+    const eventId = target === "ALL" ? "ALL" : document.getElementById("announceEvent").value;
+    btn.disabled = true;
+    try {
+      const result = await apiPost({
+        action: "post",
+        isCommittee: true,
+        password: committeePassword,
+        eventId: eventId,
+        sender: document.getElementById("sender").value.trim() || "Committee",
+        text: document.getElementById("announceText").value.trim()
+      });
+      if (result.error) throw new Error(result.error);
+      msg.innerHTML = '<span class="notice">Announcement posted.</span>';
+      e.target.reset();
+      document.getElementById("eventPick").classList.add("hidden");
+      await loadData();
+    } catch (err) {
+      msg.innerHTML = `<span class="error">Could not post: ${escapeHTML(err.message)}</span>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function renderRegs(list) {
+    const el = document.getElementById("regList");
+    el.innerHTML = list.length
+      ? list.map(r => `
+          <div class="msg">
+            <small>${formatTime(r["Timestamp"])}</small>
+            <b>${escapeHTML(r["Full Name"])}</b> (${escapeHTML(r["College"])})<br>
+            ${escapeHTML(r["Phone"])} | ${escapeHTML(r["Email"])}<br>
+            Events: ${escapeHTML(r["Events Selected"])}<br>
+            ${r["Team Members"] ? "Team: " + escapeHTML(r["Team Members"]) : ""}
+          </div>`).join("")
+      : "<p>No registrations yet.</p>";
+  }
+
+  // ---------- HOME AND HELPERS ----------
+  function renderHome() {
+    const list = POSTS.filter(p => p.eventId === "ALL").slice().reverse().slice(0, 5);
+    document.getElementById("homeAnnouncements").innerHTML = list.length
+      ? list.map(postHTML).join("")
+      : "<p>No announcements yet.</p>";
+  }
+
+  function postHTML(p) {
+    const ev = EVENTS.find(e => e.id === p.eventId);
+    const evName = p.eventId === "ALL" ? "All events" : (ev ? ev.name : p.eventId);
+    return `<div class="msg"><small>${p.time} | ${escapeHTML(evName)} | ${escapeHTML(p.sender)}</small>${escapeHTML(p.text)}</div>`;
+  }
+
+  function formatTime(value) {
+    if (!value) return "";
+    const d = new Date(value);
+    return isNaN(d) ? String(value) : d.toLocaleString();
+  }
+
+  function escapeHTML(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ---------- START ----------
+  loadData();
+</script>
+</body>
+</html>
